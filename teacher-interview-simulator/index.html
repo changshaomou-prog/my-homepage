@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>小学语文教资面试模拟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#fffdf8; --panel2:#efe9dc; --ink:#23272b; --ink2:#5c625f;
+  --line:#ddd4c2; --accent:#b3372a; --accent-ink:#fff;
+  --board:#1f4d3f; --board-ink:#eaf3ec; --gold:#a97b1f; --ok:#2e7d4f; --warn:#b3372a;
+  --shadow:0 2px 10px rgba(35,39,43,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171a18; --panel:#20241f; --panel2:#262b25; --ink:#ece9e0; --ink2:#a9ada2;
+    --line:#3a4038; --accent:#d96a58; --board:#17382d; --board-ink:#eaf3ec; --gold:#c99b3f;
+    --shadow:0 2px 10px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{ background:var(--bg); color:var(--ink); font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size:16px; line-height:1.65; padding-bottom:252px; }
+h1,h2,h3{ font-family:"Noto Serif SC",serif; margin:0; line-height:1.35 }
+button{ font:inherit; cursor:pointer; min-height:44px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink); padding:10px 16px; font-weight:500 }
+button.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700 }
+button.ghost{ background:transparent }
+button:disabled{ opacity:.45; cursor:default }
+button:focus-visible{ outline:3px solid var(--gold); outline-offset:2px }
+main{ max-width:680px; margin:0 auto; padding:14px 14px 10px }
+.view{ display:none } .view.active{ display:block }
+
+/* progress */
+.topbar{ position:sticky; top:0; z-index:30; background:var(--bg); padding:6px 14px 4px; border-bottom:1px solid var(--line) }
+.topbar-in{ max-width:680px; margin:0 auto }
+.steps{ display:flex; gap:4px; margin:0; padding:0; list-style:none }
+.steps li{ flex:1; text-align:center; font-size:11px; color:var(--ink2); padding-top:6px; border-top:4px solid var(--line); min-height:32px }
+.steps li.on{ color:var(--ink); font-weight:700; border-top-color:var(--accent) }
+.steps li.done{ border-top-color:var(--ok); color:var(--ink2) }
+.rec-dot{ display:none; align-items:center; gap:6px; font-size:12px; color:var(--warn); font-weight:700; margin-top:4px }
+.rec-dot.show{ display:flex } .rec-dot i{ width:9px;height:9px;border-radius:50%;background:var(--warn); animation:blinkdot 1.2s infinite }
+@keyframes blinkdot{ 50%{opacity:.25} }
+
+/* cards */
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:15px 16px; margin:10px 0 }
+.card h2{ font-size:21px; margin-bottom:8px }
+.lede{ color:var(--ink2); margin:6px 0 0 }
+.mode-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 }
+.mode{ text-align:left; padding:16px; border-radius:14px; border:2px solid var(--line); background:var(--panel) }
+.mode.sel{ border-color:var(--accent); background:var(--panel) }
+.mode b{ display:block; font-size:18px; font-family:"Noto Serif SC",serif }
+.mode span{ color:var(--ink2); font-size:14px }
+.toggle-row{ display:flex; align-items:flex-start; gap:12px; padding:7px 0; border-top:1px solid var(--line); min-height:44px; cursor:pointer }
+.toggle-row input{ width:22px; height:22px; margin-top:3px; accent-color:var(--accent); flex:none }
+.toggle-row b{ display:block } .toggle-row small{ color:var(--ink2); display:block }
+.big-start{ width:100%; font-size:18px; padding:14px; margin-top:14px }
+.flow-note{ font-size:13px; color:var(--ink2); border-left:3px solid var(--gold); padding:6px 10px; margin:14px 0 0; background:var(--panel2); border-radius:0 8px 8px 0 }
+
+/* timer */
+.timer-wrap{ text-align:center; padding:10px 0 2px }
+.phase-label{ font-size:14px; color:var(--accent); font-weight:700; letter-spacing:.08em }
+.big-timer{ font-family:"Noto Serif SC",serif; font-weight:900; font-size:64px; line-height:1.1; font-variant-numeric:tabular-nums }
+.big-timer.low{ color:var(--warn) }
+.sub-timer{ color:var(--ink2); font-size:14px; min-height:22px }
+.progress-track{ height:8px; background:var(--panel2); border-radius:99px; overflow:hidden; margin:10px 0 2px }
+.progress-fill{ height:100%; background:var(--board); width:100%; transition:width .3s linear }
+.progress-fill.low{ background:var(--warn) }
+
+/* exam paper */
+.paper{ background:var(--panel); border:1px solid var(--line); border-top:5px solid var(--board); border-radius:10px; padding:18px 16px; margin:14px 0; box-shadow:var(--shadow) }
+.paper .stamp{ display:inline-block; border:1.5px solid var(--accent); color:var(--accent); border-radius:6px; padding:1px 8px; font-size:12px; font-weight:700; transform:rotate(-2deg) }
+.paper h3{ font-size:20px; margin:8px 0 2px }
+.paper .meta{ color:var(--ink2); font-size:13px }
+.passage{ font-family:"Noto Serif SC",serif; font-size:17px; line-height:1.9; background:var(--panel2); border-radius:8px; padding:12px 14px; margin:12px 0; white-space:pre-line }
+.reqs{ margin:8px 0 0; padding-left:20px } .reqs li{ margin:4px 0 }
+.q-text{ font-family:"Noto Serif SC",serif; font-size:19px; line-height:1.8; margin:10px 0 }
+textarea{ width:100%; min-height:180px; font:inherit; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink); resize:vertical }
+textarea:focus{ outline:3px solid var(--gold); outline-offset:1px }
+.hint-box{ border:1px dashed var(--gold); border-radius:10px; padding:6px 14px 10px; margin:12px 0; background:var(--panel) }
+.hint-box summary{ cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center }
+.skel{ list-style:none; margin:6px 0; padding:0 }
+.skel li{ display:flex; gap:10px; padding:8px 10px; border-radius:8px; color:var(--ink2) }
+.skel li.on{ background:var(--panel2); color:var(--ink); font-weight:700 }
+.skel .t{ flex:none; font-weight:700; color:var(--accent); min-width:64px }
+.board-box{ font-family:"Noto Serif SC",serif; background:var(--board); color:var(--board-ink); border-radius:10px; padding:14px 16px; margin:12px 0; white-space:pre-line; line-height:1.9 }
+.banner{ display:none; background:var(--warn); color:#fff; border-radius:10px; padding:10px 14px; font-weight:700; text-align:center; margin:10px 0 }
+.banner.show{ display:block }
+.btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin:14px 0 } .btn-row button{ flex:1; min-width:140px }
+.small-note{ font-size:13px; color:var(--ink2) }
+
+/* examiners */
+.exam-dock{ position:fixed; left:0; right:0; bottom:0; z-index:40; background:linear-gradient(var(--bg) 0%, var(--panel2) 22%); border-top:1px solid var(--line); padding:6px 8px calc(6px + env(safe-area-inset-bottom)) }
+.dock-in{ max-width:680px; margin:0 auto }
+.bubble{ min-height:34px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:13px; padding:2px 10px }
+.bubble .who{ font-weight:700; color:var(--accent); margin-right:6px; flex:none }
+.bubble.alert{ color:var(--warn); font-weight:700 }
+.desk{ display:flex; align-items:flex-end; justify-content:space-around; background:#6d4c2f; border-radius:10px 10px 0 0; padding:8px 6px 0; position:relative }
+@media (prefers-color-scheme: dark){ .desk{ background:#4a3520 } }
+.examiner{ width:24%; max-width:140px; text-align:center }
+.examiner svg{ width:100%; max-height:118px; height:auto; display:block; margin:0 auto }
+.examiner .name{ font-size:11px; color:#f3e9d2; padding:2px 0 6px; font-weight:700; letter-spacing:.1em }
+.examiner .head{ transform-box:fill-box; transform-origin:50% 85%; transition:transform .5s ease }
+.examiner .eyes-open,.examiner .eyes-shut{ transform-box:fill-box; transform-origin:center }
+.examiner .eyes-shut{ opacity:0 }
+.examiner.blink .eyes-open{ opacity:0 } .examiner.blink .eyes-shut{ opacity:1 }
+.examiner.nod .head{ animation:nod .7s ease }
+@keyframes nod{ 0%,100%{transform:rotate(0)} 35%{transform:rotate(5deg) translateY(3px)} 65%{transform:rotate(4deg) translateY(2px)} }
+.examiner.noting .head{ transform:rotate(9deg) translateY(6px) }
+.examiner.noting .pen{ animation:write .5s ease-in-out infinite alternate }
+@keyframes write{ from{ transform:translateX(0) } to{ transform:translateX(3px) } }
+.examiner .pen{ opacity:0; transform-box:fill-box } .examiner.noting .pen{ opacity:1 }
+.examiner.staring .head{ transform:scale(1.04) }
+.examiner.staring .brow-l{ transform:translateY(2px) } .examiner.staring .brow-r{ transform:translateY(2px) }
+.examiner .watch{ opacity:0; transform-box:fill-box } .examiner.watching .watch{ opacity:1 }
+.examiner.watching .head{ transform:rotate(-7deg) translateY(5px) }
+.mic-state{ text-align:center; font-size:12px; color:var(--ink2); padding-top:4px; min-height:18px }
+
+/* review */
+.check-list{ list-style:none; margin:10px 0; padding:0; display:grid; gap:8px }
+.check-list button{ width:100%; text-align:left; display:flex; gap:12px; align-items:flex-start; padding:12px 14px }
+.check-list .box{ flex:none; width:24px; height:24px; border:2px solid var(--ink2); border-radius:6px; margin-top:2px; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff }
+.check-list button.done .box{ background:var(--ok); border-color:var(--ok) }
+.check-list button.done .box::after{ content:"✓" }
+.check-list small{ display:block; color:var(--ink2) }
+.stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 }
+.stat{ background:var(--panel2); border-radius:10px; padding:12px } .stat b{ display:block; font-size:20px; font-family:"Noto Serif SC",serif }
+.stat span{ font-size:13px; color:var(--ink2) }
+video{ width:100%; border-radius:12px; background:#000; margin:10px 0 }
+details.ref{ border:1px solid var(--line); border-radius:10px; padding:4px 14px 12px; margin:10px 0; background:var(--panel) }
+details.ref summary{ cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center }
+.cam-preview{ position:fixed; right:10px; bottom:262px; width:104px; border-radius:10px; border:2px solid var(--line); z-index:35; display:none; background:#000 }
+.cam-preview.show{ display:block }
+@media (prefers-reduced-motion: reduce){ *{ animation-duration:.001s !important; transition-duration:.001s !important } }
+</style>
+</head>
+<body>
+
+<header class="topbar"><div class="topbar-in">
+<ol class="steps" id="steps">
+<li data-step="draw">抽题</li><li data-step="prep">备课</li><li data-step="structured">结构化</li><li data-step="trial">试讲</li><li data-step="defense">答辩</li><li data-step="review">复盘</li>
+</ol>
+<div class="rec-dot" id="recDot"><i></i>正在录像 · 本局结束后可在复盘页回放</div>
+</div></header>
+
+<main>
+<!-- ============ START ============ -->
+<section class="view active" id="view-start">
+<div class="card">
+<h2>先选这一局怎么练</h2>
+<p class="lede">抽题 → 备课 → 结构化（2题·5分钟）→ 试讲（10分钟）→ 答辩 → 复盘。开始后计时不暂停，和真实考场一样。</p>
+<div class="mode-grid" role="group" aria-label="备课模式">
+<button type="button" class="mode sel" id="modeFull"><b>全真模式</b><span>备课 20 分钟，和正式考试一致。</span></button>
+<button type="button" class="mode" id="modeFast"><b>快速模式</b><span>备课 5 分钟，写完提纲就上场。</span></button>
+</div>
+<label class="toggle-row"><input type="checkbox" id="optCam" /><span><b>开启摄像头录像</b><small>全程录制，复盘页回放、下载；不开也能完整练。</small></span></label>
+<label class="toggle-row"><input type="checkbox" id="optMic" checked /><span><b>开启麦克风（沉默提醒）</b><small>只测音量：沉默约 9 秒主考官抬头，20 秒轻咳提醒；拒绝授权自动降级，不中断。</small></span></label>
+<label class="toggle-row"><input type="checkbox" id="optVoice" checked /><span><b>考官语音念题</b><small>结构化和答辩题目由主考官语音朗读。</small></span></label>
+<button type="button" class="primary big-start" id="btnStart">抽题 · 进入考场</button>
+<p class="flow-note">没经验最容易栽三处：试讲忘了“演”学生互动、10 分钟讲不完没结尾、结构化想到哪说到哪。练的时候重点盯这三样，复盘页有对照清单。</p>
+</div>
+<div class="card">
+<h2>题库怎么抽</h2>
+<p class="lede">试讲课文在<strong>识字类 / 阅读类 / 古诗类</strong>之间轮换，连练几局不会连抽同一类；结构化固定一题教育教学类 + 一题应急应变 / 人际沟通类——小学面试最常考的组合。课文共 10 篇：《小蝌蚪找妈妈》《雪地里的小画家》《姓氏歌》《秋天》《四季之美》《少年闰土》《草船借箭》《静夜思》《望庐山瀑布》《村居》。</p>
+</div>
+</section>
+
+<!-- ============ DRAW ============ -->
+<section class="view" id="view-draw">
+<h2 style="margin:4px 2px 0">你在候考室抽到了这道题</h2>
+<p class="lede" style="margin:2px 2px 4px">看清课文和基本要求，再点确认——确认后备课计时立刻开始。</p>
+<div class="paper" id="drawPaper"></div>
+<button type="button" class="primary big-start" id="btnToPrep">确认题目 · 开始备课</button>
+</section>
+
+<!-- ============ PREP ============ -->
+<section class="view" id="view-prep">
+<div class="timer-wrap">
+<div class="phase-label">备课时间</div>
+<div class="big-timer" id="prepTimer">20:00</div>
+<div class="sub-timer" id="prepSub">写教案提纲：教学目标 → 重难点 → 导入 → 教学过程 → 板书 → 作业</div>
+<div class="progress-track"><div class="progress-fill" id="prepFill"></div></div>
+</div>
+<div class="paper" id="prepPaper"></div>
+<div class="card">
+<h2 style="font-size:18px">备课区 · 教案提纲</h2>
+<textarea id="prepNotes" placeholder="例：&#10;目标：认识××等生字；有感情朗读；体会……&#10;导入：谜语/图片/谈话……&#10;过程：初读识字 → 精读感悟 → 指导朗读&#10;板书：……&#10;作业：……"></textarea>
+<p class="small-note">提纲写关键词就行，别写逐字稿——试讲靠提纲撑，背稿一被追问就露。时间到自动进结构化。</p>
+<div class="btn-row"><button type="button" class="primary" id="btnPrepDone">写完了 · 提前进入结构化</button></div>
+</div>
+</section>
+
+<!-- ============ STAGE (structured / trial / defense) ============ -->
+<section class="view" id="view-stage">
+<div class="timer-wrap">
+<div class="phase-label" id="stageLabel">结构化</div>
+<div class="big-timer" id="stageTimer">05:00</div>
+<div class="sub-timer" id="stageSub"></div>
+<div class="progress-track"><div class="progress-fill" id="stageFill"></div></div>
+</div>
+<div class="banner" id="stageBanner"></div>
+<div id="stageBody"></div>
+<div class="btn-row"><button type="button" class="primary" id="btnStageNext">答完了 · 下一步</button></div>
+<p class="small-note" id="stageNote"></p>
+</section>
+
+<!-- ============ REVIEW ============ -->
+<section class="view" id="view-review">
+<div class="card">
+<h2>这一局走完了 · 复盘</h2>
+<p class="lede">没有分数，对着下面这张表自己回看一遍——哪几项没做到，就是下一局要改的。</p>
+<div class="stat-grid" id="statGrid"></div>
+</div>
+<div class="card" id="videoCard" style="display:none">
+<h2 style="font-size:18px">本局录像</h2>
+<video id="replay" controls playsinline></video>
+<div class="btn-row"><a id="dlVideo" download="面试模拟录像.webm"><button type="button" style="width:100%">下载录像</button></a></div>
+<p class="small-note">回放时重点数三样：“嗯、啊”出现几次、小动作多不多、有没有看镜头（考官）。</p>
+</div>
+<div class="card">
+<h2 style="font-size:18px">自评清单（点一下标记做到 / 没做到）</h2>
+<ul class="check-list" id="checkList"></ul>
+<p class="small-note" id="checkSummary"></p>
+</div>
+<div class="card">
+<h2 style="font-size:18px">本局课文复盘材料</h2>
+<div id="reviewPaper"></div>
+<details class="ref"><summary>展开：板书参考</summary><div class="board-box" id="reviewBoard"></div></details>
+<details class="ref"><summary>展开：答辩参考要点（练完再看）</summary><div id="reviewDefense"></div></details>
+<details class="ref"><summary>展开：结构化答题框架参考</summary>
+<p>教育教学类：<strong>表态 → 分析原因（学生/教师/家校多角度）→ 具体做法（2–3 条，可落地）→ 总结升华</strong>。应急应变 / 沟通类：<strong>先稳住现场和情绪 → 了解情况 → 分情况处理 → 事后跟进 + 反思预防</strong>。每题先想框架再开口，宁可慢 5 秒，不要边说边找。</p></details>
+<div class="btn-row">
+<button type="button" class="primary" id="btnAgain">再来一局（换一篇课文）</button>
+<button type="button" class="ghost" id="btnHome">回到开始页</button>
+</div>
+</div>
+</section>
+</main>
+
+<video class="cam-preview" id="camPreview" muted playsinline autoplay></video>
+
+<!-- ============ EXAMINERS DOCK ============ -->
+<div class="exam-dock"><div class="dock-in">
+<div class="bubble" id="bubble"><span class="who">主考官</span><span id="bubbleText">请坐。先选好模式，点“抽题”开始这一局。</span></div>
+<div class="desk" id="desk"></div>
+<div class="mic-state" id="micState"></div>
+</div></div>
+
+<script>
+"use strict";
+/* ================= DATA ================= */
+var TEXTS=[
+{id:"tadpole",cat:"识字类",title:"小蝌蚪找妈妈",grade:"二年级上册",passage:"池塘里有一群小蝌蚪，大大的脑袋，黑灰色的身子，甩着长长的尾巴，快活地游来游去。\n小蝌蚪游哇游，过了几天，长出两条后腿。他们看见鲤鱼妈妈在教小鲤鱼捕食，就迎上去，问：“鲤鱼阿姨，我们的妈妈在哪里？”",reqs:["认识“塘、脑、袋”等 12 个生字，会写“两、就”等字","正确、流利地朗读课文，能读好对话的语气","借助图片和关键词，了解小蝌蚪变成青蛙的过程","试讲时间 10 分钟，配合适当板书"],board:"小蝌蚪找妈妈\n大大的脑袋 → 长后腿 → 长前腿 → 尾巴变短 → 青蛙\n鲤鱼（四条腿？×）→ 乌龟 → 青蛙（四条腿，绿衣裳）",focus:"识字与朗读：随文识字 + 分角色读对话",defense:[{q:"这篇课文的教学重点你定的是什么？你打算怎么突破？",pts:"重点可定为：随文认识生字、读好对话、理清小蝌蚪的生长变化顺序。突破方法：看图排序、关键词板书（后腿→前腿→尾巴没了）、分角色朗读鲤鱼/乌龟/青蛙三段对话，在读中理清顺序。"},{q:"“迎上去”和“追上去”都表示动作，你会怎么给二年级学生讲清区别？",pts:"用表演法：请学生分别演“迎”和“追”——面对面走来是“迎”，在别人身后赶是“追”；再放回句子里读一读，体会小蝌蚪有礼貌、急切找妈妈的心情。低年级讲词语优先用动作、图片和语境，不讲定义。"}]},
+{id:"snow",cat:"识字类",title:"雪地里的小画家",grade:"一年级上册",passage:"下雪啦，下雪啦！雪地里来了一群小画家。\n小鸡画竹叶，小狗画梅花，小鸭画枫叶，小马画月牙。\n不用颜料不用笔，几步就成一幅画。青蛙为什么没参加？他在洞里睡着啦。",reqs:["认识“画、梅、竹”等生字，会写“下、个”等字","正确、流利地朗读课文，读出高兴的语气","知道小鸡、小狗、小鸭、小马的脚印分别像什么","试讲时间 10 分钟，配合适当板书"],board:"雪地里的小画家\n小鸡 → 竹叶　小狗 → 梅花\n小鸭 → 枫叶　小马 → 月牙\n（青蛙：冬眠，没参加）",focus:"识字与朗读：脚印图对照识字 + 拍手读节奏",defense:[{q:"一年级识字教学，你怎么让学生记住“画”这个字？",pts:"字理+生活联系：出示画画的图片，“画”上面是田地、下面是画笔的样子（可简化讲解）；组词“画画、图画”，再让学生用“画”说一句话。识字要音、形、义、用结合，不能只读字卡。"},{q:"有学生问“青蛙为什么睡着了”，你会怎么处理这个问题？",pts:"先表扬爱提问，再用一句话科普“冬眠”：冬天冷、没吃的，青蛙睡大觉保存体力；顺势回扣课文最后一句。控制在一分钟内，不展开成科学课，课后可推荐绘本延伸。"}]},
+{id:"surname",cat:"识字类",title:"姓氏歌",grade:"一年级下册",passage:"你姓什么？我姓李。什么李？木子李。\n他姓什么？他姓张。什么张？弓长张。\n古月胡，口天吴，双人徐，言午许。\n中国姓氏有很多，赵、钱、孙、李，周、吴、郑、王，诸葛、东方、上官、欧阳……",reqs:["认识“姓、氏、李”等生字，会写“姓、什、么”等字","能用一问一答的形式朗读课文，读出节奏","了解用拆字法、偏旁法介绍姓氏的方法","试讲时间 10 分钟，配合适当板书"],board:"姓氏歌\n李 = 木 + 子（木子李）\n张 = 弓 + 长（弓长张）\n胡 = 古 + 月　吴 = 口 + 天",focus:"识字：拆字法介绍姓氏 + 一问一答对读",defense:[{q:"这节课你怎么把“姓氏文化”和识字结合起来，而不是上成常识课？",pts:"识字是主线：每个姓氏都落到字的结构上（拆字、加偏旁）。文化只做点缀——开头一句“姓氏是我们名字的一部分”导入，结尾请学生回家问长辈自己的姓氏怎么写，既识字又自然渗透，不抢识字的时间。"},{q:"课堂上请学生介绍自己的姓，如果有学生说不出、或者姓氏比较生僻，你怎么办？",pts:"教师先示范兜底：说不出的同学可以由老师帮忙拆字介绍，生僻姓恰好是好素材，请全班一起认一认。不点名施压、不拿姓氏开玩笑，保证每个孩子都被尊重。"}]},
+{id:"autumn",cat:"阅读类",title:"秋天",grade:"一年级上册",passage:"天气凉了，树叶黄了，一片片叶子从树上落下来。\n天空那么蓝，那么高。一群大雁往南飞，一会儿排成个“人”字，一会儿排成个“一”字。\n啊！秋天来了！",reqs:["认识“秋、气、树”等生字，会写“了、子”等字","正确、流利地朗读课文，注意“一”的变调","借助拼音和图片，知道秋天的特点","试讲时间 10 分钟，配合适当板书"],board:"秋天\n天气凉了　树叶黄了　叶子落下来\n大雁南飞：“人”字 → “一”字",focus:"初读感知：看图说话导入 + 读准“一”字变调",defense:[{q:"这篇课文里“一”的读音有变化，你打算怎么教一年级学生？",pts:"不讲规则、靠示范和跟读：在“一片片、一会儿、一群、一”字上标拼音，老师范读、学生跟读、开火车读，在反复读中形成语感。一年级以模仿为主，不出现“变调”这个术语。"},{q:"这篇课文只有三个自然段，你 10 分钟怎么分配才不显得空？",pts:"导入看图 1 分钟；初读：自由读+识字 3 分钟；精读：逐段读、看图理解“落下来”和大雁队形 4 分钟；总结+拓展说话“你眼中的秋天”1 分钟；指导写“了”字 1 分钟。低年级要把写字环节留出时间。"}]},
+{id:"seasons",cat:"阅读类",title:"四季之美",grade:"五年级上册",passage:"春天最美是黎明。东方一点儿一点儿泛着鱼肚色的天空，染上微微的红晕，飘着红紫红紫的彩云。\n夏天最美是夜晚。明亮的月夜固然美，漆黑漆黑的暗夜，也有无数的萤火虫翩翩飞舞。即使是蒙蒙细雨的夜晚，也有一只两只萤火虫，闪着朦胧的微光在飞行，这情景着实迷人。",reqs:["会写“黎、晕、泛”等字，理解“鱼肚色、红晕、翩翩飞舞”等词语","有感情地朗读课文，体会作者笔下四季之美","学习作者按时间顺序、抓住景物变化描写的方法","试讲时间 10 分钟，配合适当板书"],board:"四季之美（清少纳言）\n春—黎明：鱼肚色 → 红晕 → 彩云\n夏—夜晚：月夜 / 萤火虫 / 细雨\n写法：抓特点 + 按时间顺序",focus:"精读品味：抓颜色变化品读“黎明”一段",defense:[{q:"这篇课文的教学重点是什么？你怎么引导学生体会“美”而不是空喊美？",pts:"重点：品读语言、体会动态描写。方法：抓关键词句——“一点儿一点儿泛着”“染上”“飘着”，让学生想象画面、比较去掉这些词的句子差别，再带着感受朗读。美要从词语的变化里读出来，不能只让学生说“很美”。"},{q:"学生说“这篇课文写的都是日本的景色，跟我们有什么关系”，你怎么回应？",pts:"先肯定他读出了出处，再引导：作者清少纳言是日本作家，但对自然细致的观察是共通的——请学生说说自己见过最美的黎明是什么样，课后仿写一段“最美是……”把视角拉回自己的生活。"}]},
+{id:"runtu",cat:"阅读类",title:"少年闰土",grade:"六年级上册",passage:"深蓝的天空中挂着一轮金黄的圆月，下面是海边的沙地，都种着一望无际的碧绿的西瓜。其间有一个十一二岁的少年，项带银圈，手捏一柄钢叉，向一匹猹尽力的刺去。那猹却将身一扭，反从他的胯下逃走了。\n这少年便是闰土。",reqs:["会写“胯、猹、刺”等字，理解“无端、素不知道”等词语","有感情地朗读课文，背诵第一自然段","通过外貌、语言、动作描写，体会闰土机智勇敢、见多识广的形象","试讲时间 10 分钟，配合适当板书"],board:"少年闰土\n看瓜刺猹：机智勇敢\n雪地捕鸟、海边拾贝、看跳鱼儿：见多识广\n“我”：少爷，见识少 —— 对比",focus:"人物品读：抓外貌动作读“刺猹” + 对比“我”与闰土",defense:[{q:"这篇课文你打算用哪个片段突破“体会人物形象”这个重点？",pts:"用“看瓜刺猹”：抓外貌（紫色圆脸、银圈）和动作（捏、刺、扭、逃）圈画品读，再联系后文四件稀奇事，最后和“我”的“素不知道”对比，人物形象就立起来了。片段要精讲，其余略讲。"},{q:"“其间”“无端”这类离学生生活较远的词，你怎么处理？",pts:"“其间”放回句子联系上下文猜；“无端”用近义词“凭空、无缘无故”替换读一遍再体会语气。文言色彩的词不逐字翻译，理解大意、体会情感即可，避免把语文课上成翻译课。"}]},
+{id:"arrow",cat:"阅读类",title:"草船借箭",grade:"五年级下册",passage:"周瑜看到诸葛亮挺有才干，心里很妒忌。\n有一天，周瑜请诸葛亮商议军事，说：“我们就要跟曹军交战。水上交战，用什么兵器最好？”诸葛亮说：“用弓箭最好。”周瑜说：“对，先生跟我想的一样。现在军中缺箭，想请先生负责赶造十万支。这是公事，希望先生不要推却。”",reqs:["会写“妒、忌、曹”等字，理解“妒忌、推却、都督”等词语","分角色朗读对话，体会人物说话时的心理","理清事情的起因、经过、结果，感受诸葛亮的神机妙算","试讲时间 10 分钟，配合适当板书"],board:"草船借箭\n起因：周瑜妒忌，设局陷害\n经过：备船 → 逼近曹营 → 擂鼓呐喊 → 曹军放箭\n结果：如期交箭，周瑜叹服\n诸葛亮：识天文、懂地理、知人心",focus:"理清脉络：抓对话品人物 + 板书梳理借箭过程",defense:[{q:"说诸葛亮“神机妙算”，你会引导学生从哪三方面找证据？",pts:"识天文：预知第三天大雾；懂地理：把船一字摆开、调头借箭；知人心：算准鲁肃忠厚、曹操多疑、周瑜妒忌。每方面回课文找原句支撑，人物评价要有文本依据，不能贴标签。"},{q:"这篇课文很长，10 分钟试讲你讲到哪儿为止？怎么收尾？",pts:"讲到“逼近曹营、擂鼓呐喊”前：导入+理清起因经过的安排，精讲诸葛亮与鲁肃的对话。收尾用悬念式小结——“箭到底借没借到？下节课揭晓”，并布置预习作业。试讲讲不完是常态，要有取舍、有完整的课时结构感。"}]},
+{id:"jys",cat:"古诗类",title:"静夜思",grade:"一年级下册",passage:"静夜思\n唐 · 李白\n床前明月光，疑是地上霜。\n举头望明月，低头思故乡。",reqs:["认识“夜、思、床”等生字，会写“思”等字","正确、流利地朗读古诗，背诵古诗","借助插图和动作，大致理解诗意，体会思乡之情","试讲时间 10 分钟，配合适当板书"],board:"静夜思（李白）\n望 → 明月光、地上霜\n思 → 低头，想故乡",focus:"诵读入境：看图猜诗 + 做动作理解“举头、低头”",defense:[{q:"一年级讲古诗，你怎么避免逐字翻译把诗讲碎了？",pts:"不逐字译：看插图猜意思，做“举头、低头”的动作理解关键词，其余靠反复诵读——范读、跟读、配乐读、背诵。低年级古诗以读代讲，意思懂个大意、读出味道就是目标。"},{q:"有学生问“李白的家在哪里、为什么想家”，你怎么回答又不跑题？",pts:"一两句话交代：李白离开家乡到外地作客，夜里想家。用学生自己的经验勾连——“你有没有晚上想妈妈的时候”，说完立刻回到朗读。不展开讲李白生平，一年级不需要。"}]},
+{id:"lushan",cat:"古诗类",title:"望庐山瀑布",grade:"二年级下册",passage:"望庐山瀑布\n唐 · 李白\n日照香炉生紫烟，遥看瀑布挂前川。\n飞流直下三千尺，疑是银河落九天。",reqs:["认识“庐、瀑、疑”等生字，会写“瀑”等字","正确、流利、有感情地朗读古诗，背诵古诗","想象诗句描绘的画面，体会瀑布的壮观和诗人夸张的写法","试讲时间 10 分钟，配合适当板书"],board:"望庐山瀑布（李白）\n紫烟 → 挂前川 → 飞流直下三千尺 → 银河落九天\n（夸张：三千尺、银河）",focus:"想象画面：抓“挂”字 + 品“三千尺”的夸张",defense:[{q:"“飞流直下三千尺”明明不是真的三千尺，你怎么跟二年级学生讲？",pts:"告诉学生这是诗人的“夸张”：为了写瀑布太高太壮观，故意往大里说。让学生伸开手臂比划、看瀑布视频感受，再齐读读出气势。不纠正成科学数据，体会写法的好处即可。"},{q:"这首诗你重点品读哪一句？为什么？",pts:"第三、四句。前两句是远远地看，第三句写气势、第四句把瀑布想象成银河，是全诗最精彩的想象。教学顺序：看图想象→抓“飞流直下”读气势→理解“疑是”的奇特想象→配乐诵读收尾。"}]},
+{id:"cunju",cat:"古诗类",title:"村居",grade:"二年级下册",passage:"村居\n清 · 高鼎\n草长莺飞二月天，拂堤杨柳醉春烟。\n儿童散学归来早，忙趁东风放纸鸢。",reqs:["认识“莺、拂、鸢”等生字，会写“村、童”等字","正确、流利地朗读古诗，背诵古诗","想象诗中描绘的春天画面，感受儿童放风筝的快乐","试讲时间 10 分钟，配合适当板书"],board:"村居（高鼎）\n春景：草长、莺飞、杨柳、春烟\n儿童：散学早、放纸鸢 —— 快乐",focus:"画面想象：认“纸鸢” + 读出早春的生机与童趣",defense:[{q:"“忙趁东风放纸鸢”的“纸鸢”学生没听过，你怎么处理这个难点？",pts:"出示风筝图片一句话解决：纸鸢就是风筝。再抓“忙”和“早”体会孩子迫不及待的心情，请学生说说自己放风筝的经历。难点用图片和生活經驗化解，不查字典式讲解。"},{q:"这首诗前两句写景、后两句写人，你讲的顺序是什么？为什么？",pts:"先景后人，顺诗序讲：前两句看图想象早春画面，为后两句做铺垫；后两句抓“归来早、忙趁”体会童趣。最后景人合一诵读——美景里有快乐的孩子，画面才完整。"}]}
+];
+var STRUCT_EDU=[
+"有学生上课爱做小动作、影响别人，你提醒多次效果不明显，你会怎么做？",
+"一位平时成绩中等的学生这次考试进步很大，你会如何在班上处理这件事？",
+"你班里有个学生性格内向、从不主动发言，你怎么帮助他？",
+"家长认为你布置的作业太多，向你提出意见，你怎么沟通？",
+"你发现班里两个学生因为值日分工闹矛盾，互不理睬，你怎么处理？",
+"新接手一个班，你打算怎样快速了解学生、建立班级常规？"];
+var STRUCT_EMERG=[
+"试讲/上课过程中，有个学生突然站起来说你讲错了，你怎么办？",
+"课堂上有学生突然哭起来，怎么哄都停不下来，你怎么办？",
+"一位家长在班级微信群里公开质疑你的教学安排，你怎么处理？",
+"课间两个学生在走廊打闹，其中一个摔倒擦破了皮，你怎么处理？",
+"上课时多媒体设备突然坏了，课件打不开，你怎么办？",
+"放学时一位家长情绪激动，认为孩子在学校受了委屈，来找你理论，你怎么办？"];
+var CHECKS=[
+["有眼神交流","试讲时目光扫过三位考官和“学生区”，不是一直盯着教案或黑板。"],
+["有互动提问","至少提问 2–3 次，提问后停顿、假装听学生回答，再表扬或纠正——无生试讲必须“演”出来。"],
+["口头禅可控","“嗯、啊、然后、就是说”没有连成串；卡壳时用停顿代替填充词。"],
+["板书完整","课题、关键词/结构、重点结论都写了，边讲边写，不是最后一次性补完。"],
+["时间控制得住","试讲在 10 分钟内讲完，没超时被打断，也没有 5 分钟就草草结束。"],
+["结尾和作业齐全","有总结、有作业布置，哪怕只剩半分钟也收了尾。"]];
+var SKELETON=[
+["0–1 分钟","导入：谜语 / 图片 / 谈话 / 复习，快速把“学生”带进课文"],
+["1–3 分钟","初读感知：范读或自由读，整体感知，随文识字、正音"],
+["3–7 分钟","精读 / 识字：抓重点段落和生字细讲，提问—停顿—表扬，边讲边板书"],
+["7–9 分钟","指导朗读 / 巩固：读出感情或做识字小练习，落实情感目标"],
+["9–10 分钟","总结 + 作业：回扣目标收尾，作业分层、简短明确"]];
+</script>
+
+<script>
+"use strict";
+/* ================= EXAMINERS ================= */
+function examinerSVG(cfg){
+  return '<svg viewBox="0 0 160 150" aria-hidden="true">'
+  +'<path d="M30 150 L38 108 Q80 88 122 108 L130 150 Z" fill="'+cfg.suit+'"/>'
+  +'<path d="M72 100 L80 118 L88 100 L84 96 L76 96 Z" fill="#f2ede2"/>'
+  +'<path d="M80 104 L77 118 L80 128 L83 118 Z" fill="'+cfg.tie+'"/>'
+  +'<g class="head">'
+  +'<rect x="58" y="58" width="44" height="18" rx="8" fill="'+cfg.skin+'"/>'
+  +'<ellipse cx="80" cy="46" rx="27" ry="30" fill="'+cfg.skin+'"/>'
+  + cfg.hair
+  +'<g class="eyes-open"><ellipse cx="70" cy="48" rx="3.4" ry="4.4" fill="#22252a"/><ellipse cx="90" cy="48" rx="3.4" ry="4.4" fill="#22252a"/></g>'
+  +'<g class="eyes-shut"><path d="M66 48 Q70 51 74 48" stroke="#22252a" stroke-width="2" fill="none"/><path d="M86 48 Q90 51 94 48" stroke="#22252a" stroke-width="2" fill="none"/></g>'
+  +'<path class="brow-l" d="M64 39 L76 41" stroke="#3a332a" stroke-width="2.6" stroke-linecap="round"/>'
+  +'<path class="brow-r" d="M96 39 L84 41" stroke="#3a332a" stroke-width="2.6" stroke-linecap="round"/>'
+  +'<path d="M80 50 L78 58 L82 58" stroke="#c9a184" stroke-width="1.6" fill="none"/>'
+  +'<path d="M72 66 L88 66" stroke="#8a5a4a" stroke-width="2.4" stroke-linecap="round"/>'
+  + cfg.extra
+  +'</g>'
+  +'<g class="pen"><path d="M118 128 L132 106" stroke="#333" stroke-width="3.4" stroke-linecap="round"/><path d="M132 106 L136 100" stroke="#b3372a" stroke-width="3.4" stroke-linecap="round"/></g>'
+  +'<g class="watch"><circle cx="34" cy="126" r="9" fill="#d9d4c5" stroke="#6b6552" stroke-width="2"/><path d="M34 126 L34 120 M34 126 L38 128" stroke="#333" stroke-width="1.8"/></g>'
+  +'</svg>';
+}
+var EXAMINERS=[
+ {name:"副考官", suit:"#3d4a5c", tie:"#7a2d24", skin:"#eec39b",
+  hair:'<path d="M53 44 Q54 14 80 13 Q106 14 107 44 Q100 26 80 25 Q60 26 53 44Z" fill="#2e2a26"/>', extra:""},
+ {name:"主考官", suit:"#2f3338", tie:"#8c2f24", skin:"#f0c8a2",
+  hair:'<path d="M53 42 Q56 15 80 14 Q104 15 107 42 Q99 24 80 24 Q61 24 53 42Z" fill="#4a4238"/><rect x="62" y="42" width="36" height="15" rx="7" fill="none" stroke="#3c3c3c" stroke-width="2.2"/>', extra:""},
+ {name:"副考官", suit:"#54443a", tie:"#31594a", skin:"#e8b98d",
+  hair:'<path d="M54 46 Q52 18 80 16 Q108 18 106 46 L100 30 Q80 22 60 30Z" fill="#191919"/>', extra:""}
+];
+var desk=document.getElementById("desk");
+EXAMINERS.forEach(function(e,i){
+  var d=document.createElement("div"); d.className="examiner"; d.id="ex"+i;
+  d.innerHTML=examinerSVG(e)+'<div class="name">'+e.name+"</div>"; desk.appendChild(d);
+});
+var exEls=[document.getElementById("ex0"),document.getElementById("ex1"),document.getElementById("ex2")];
+function blinkLoop(){
+  exEls.forEach(function(el){ if(Math.random()<0.8){ el.classList.add("blink"); setTimeout(function(){el.classList.remove("blink")},160);} });
+  setTimeout(blinkLoop, 1400+Math.random()*2600);
+}
+blinkLoop();
+(function noteLoop(){
+  setTimeout(function(){
+    var side=Math.random()<0.5?exEls[0]:exEls[2];
+    side.classList.add("noting");
+    setTimeout(function(){side.classList.remove("noting")}, 3500+Math.random()*2000);
+    noteLoop();
+  }, 20000+Math.random()*20000);
+})();
+setInterval(function(){ if(Math.random()<0.5){ exEls[1].classList.remove("nod"); void exEls[1].offsetWidth; exEls[1].classList.add("nod"); } }, 26000);
+function say(text, alert){
+  document.getElementById("bubbleText").textContent=text;
+  document.getElementById("bubble").classList.toggle("alert", !!alert);
+}
+function speak(text){
+  if(!S.voiceOn || !("speechSynthesis" in window)) return;
+  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.lang="zh-CN"; u.rate=0.95; speechSynthesis.speak(u);}catch(e){}
+}
+
+/* ================= STATE ================= */
+var S={ mode:"full", camOn:false, micOn:true, voiceOn:true, phase:"start",
+  text:null, lastCatIdx:-1, structQs:[], defenseQs:[], timerId:null, phaseEnd:0, phaseTotal:0,
+  sub:null, subIdx:0, stats:{}, silenceSec:0, coughs:0, lastVoiceAt:0, micState:"off", stream:null, recorder:null, chunks:[], videoURL:null };
+function $(id){ return document.getElementById(id); }
+function fmt(s){ s=Math.max(0,Math.ceil(s)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+function show(view){
+  ["start","draw","prep","stage","review"].forEach(function(v){ $("view-"+v).classList.toggle("active", v===view); });
+  window.scrollTo(0,0);
+}
+function setSteps(cur){
+  var order=["draw","prep","structured","trial","defense","review"];
+  document.querySelectorAll("#steps li").forEach(function(li){
+    var i=order.indexOf(li.dataset.step), c=order.indexOf(cur);
+    li.classList.toggle("on", li.dataset.step===cur); li.classList.toggle("done", c>i);
+  });
+}
+function paperHTML(t){
+  return '<span class="stamp">抽题纸</span><h3>《'+t.title+'》</h3><div class="meta">'+t.grade+' · '+t.cat+' · 重点：'+t.focus+'</div>'
+  +'<div class="passage">'+t.passage+'</div><strong>基本要求：</strong><ol class="reqs">'
+  + t.reqs.map(function(r){return "<li>"+r+"</li>"}).join("") + "</ol>";
+}
+
+/* ================= MIC / CAMERA ================= */
+var audioCtx=null, analyser=null;
+function startAnalysis(stream){
+  try{
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    var src=audioCtx.createMediaStreamSource(stream);
+    analyser=audioCtx.createAnalyser(); analyser.fftSize=512; src.connect(analyser);
+    S.micState="on"; $("micState").textContent="麦克风已开启：沉默时主考官会抬头，久了会轻咳提醒。";
+  }catch(e){ S.micState="fallback"; $("micState").textContent="麦克风不可用，已切换为随机抬头模式，不影响流程。"; }
+}
+function micLevel(){
+  if(!analyser) return -1;
+  var buf=new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(buf);
+  var sum=0; for(var i=0;i<buf.length;i++) sum+=buf[i];
+  return sum/buf.length;
+}
+var coughCtx=null;
+function coughSound(){
+  try{
+    coughCtx=coughCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(coughCtx.state==="suspended") coughCtx.resume();
+    [0,0.28].forEach(function(off){
+      var t=coughCtx.currentTime+off, dur=0.16;
+      var buffer=coughCtx.createBuffer(1, coughCtx.sampleRate*dur, coughCtx.sampleRate);
+      var d=buffer.getChannelData(0); for(var i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length);
+      var src=coughCtx.createBufferSource(); src.buffer=buffer;
+      var f=coughCtx.createBiquadFilter(); f.type="bandpass"; f.frequency.value=900; f.Q.value=1.2;
+      var g=coughCtx.createGain(); g.gain.setValueAtTime(0.5,t); g.gain.exponentialRampToValueAtTime(0.01,t+dur);
+      src.connect(f); f.connect(g); g.connect(coughCtx.destination); src.start(t);
+    });
+  }catch(e){}
+}
+function startRecording(stream){
+  if(!("MediaRecorder" in window)) return;
+  try{
+    S.chunks=[]; S.recorder=new MediaRecorder(stream);
+    S.recorder.ondataavailable=function(e){ if(e.data.size) S.chunks.push(e.data); };
+    S.recorder.onstop=function(){
+      if(S.chunks.length){ S.videoURL=URL.createObjectURL(new Blob(S.chunks,{type:S.chunks[0].type||"video/webm"})); }
+    };
+    S.recorder.start(1000); $("recDot").classList.add("show");
+  }catch(e){}
+}
+
+/* ================= TIMER ENGINE ================= */
+function runTimer(totalSec, onTick, onDone){
+  clearInterval(S.timerId); S.phaseTotal=totalSec; S.phaseEnd=Date.now()+totalSec*1000;
+  S.timerId=setInterval(function(){
+    var left=(S.phaseEnd-Date.now())/1000;
+    onTick(left);
+    if(left<=0){ clearInterval(S.timerId); onDone(); }
+  },200);
+  onTick(totalSec);
+}
+function stopTimer(){ clearInterval(S.timerId); }
+
+/* ================= FLOW ================= */
+$("modeFull").onclick=function(){ S.mode="full"; $("modeFull").classList.add("sel"); $("modeFast").classList.remove("sel"); };
+$("modeFast").onclick=function(){ S.mode="fast"; $("modeFast").classList.add("sel"); $("modeFull").classList.remove("sel"); };
+
+$("btnStart").onclick=function(){
+  S.camOn=$("optCam").checked; S.micOn=$("optMic").checked; S.voiceOn=$("optVoice").checked;
+  S.stats={}; S.coughs=0;
+  var needStream=S.camOn||S.micOn;
+  var begin=function(stream){
+    S.stream=stream||null;
+    if(stream){
+      if(S.camOn){ $("camPreview").srcObject=stream; $("camPreview").classList.add("show"); startRecording(stream); }
+      if(S.micOn) startAnalysis(stream);
+    } else if(S.micOn){ S.micState="fallback"; $("micState").textContent="未获得麦克风权限，已切换为随机抬头模式，流程不受影响。"; }
+    drawPhase();
+  };
+  if(needStream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    var cons=S.camOn?{video:{facingMode:"user"},audio:true}:{audio:true};
+    navigator.mediaDevices.getUserMedia(cons).then(begin).catch(function(){
+      if(S.camOn){ navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){ S.camOn=false; begin(st); }).catch(function(){ begin(null); }); }
+      else begin(null);
+    });
+  } else begin(null);
+};
+
+function drawPhase(){
+  var cats=["识字类","阅读类","古诗类"];
+  var next=(S.lastCatIdx+1)%3; if(S.lastCatIdx<0) next=Math.floor(Math.random()*3);
+  var pool=TEXTS.filter(function(t){return t.cat===cats[next]});
+  S.text=pool[Math.floor(Math.random()*pool.length)]; S.lastCatIdx=next;
+  S.structQs=[ STRUCT_EDU[Math.floor(Math.random()*STRUCT_EDU.length)], STRUCT_EMERG[Math.floor(Math.random()*STRUCT_EMERG.length)] ];
+  S.defenseQs=S.text.defense.slice();
+  S.phase="draw"; setSteps("draw"); show("draw");
+  $("drawPaper").innerHTML=paperHTML(S.text);
+  say("这是你抽到的题目，看清要求，确认后开始备课。");
+}
+$("btnToPrep").onclick=function(){
+  S.phase="prep"; setSteps("prep"); show("prep");
+  $("prepPaper").innerHTML=paperHTML(S.text);
+  var total=S.mode==="full"?1200:300; var t0=Date.now();
+  say("备课开始。写提纲，别写逐字稿。");
+  runTimer(total, function(left){
+    $("prepTimer").textContent=fmt(left);
+    $("prepTimer").classList.toggle("low", left<60);
+    $("prepFill").style.width=(left/total*100)+"%";
+    $("prepFill").classList.toggle("low", left<60);
+    if(left<60&&left>59) say("备课还剩 1 分钟，收一下提纲。", true);
+  }, function(){ S.stats.prep=total; startStructured(); });
+  $("btnPrepDone").onclick=function(){ S.stats.prep=Math.round((Date.now()-t0)/1000); stopTimer(); startStructured(); };
+};
+
+function stageHead(label,total){
+  S.phase=label; setSteps(label==="structured"?"structured":label);
+  $("stageLabel").textContent= label==="structured"?"结构化问答":(label==="trial"?"试讲":"答辩");
+  $("stageBanner").classList.remove("show");
+}
+function startStructured(){
+  show("stage"); stageHead("structured");
+  $("stageNote").textContent="结构化共 2 题，每题先思考 30 秒再作答。考官念题时认真听，不用抢答。";
+  S.subIdx=0; structThink();
+}
+function structThink(){
+  S.sub="think"; silenceReset();
+  var q=S.structQs[S.subIdx];
+  $("stageBody").innerHTML='<div class="paper"><span class="stamp">结构化 · 第 '+(S.subIdx+1)+' 题 / 共 2 题</span><p class="q-text">'+q+'</p><p class="small-note">'+(S.subIdx===0?"本题类型：教育教学类":"本题类型：应急应变 / 人际沟通类")+' · 先想框架：表态 → 分析 → 做法 → 总结</p></div>';
+  say("请听题："+q); speak("请听题。"+q);
+  $("btnStageNext").textContent="想好了 · 开始作答";
+  runTimer(30,function(left){
+    $("stageTimer").textContent=fmt(left); $("stageTimer").classList.remove("low");
+    $("stageSub").textContent="思考时间 · 还剩 "+Math.ceil(left)+" 秒，想好框架再开口";
+    $("stageFill").style.width=(left/30*100)+"%"; $("stageFill").classList.remove("low");
+  }, structAnswer);
+  $("btnStageNext").onclick=structAnswer;
+}
+function structAnswer(){
+  stopTimer(); S.sub="answer"; silenceReset();
+  var q=S.structQs[S.subIdx]; var t0=Date.now();
+  $("stageBody").innerHTML='<div class="paper"><span class="stamp">结构化 · 第 '+(S.subIdx+1)+' 题作答中</span><p class="q-text">'+q+'</p></div>';
+  say("请作答。"); $("btnStageNext").textContent= S.subIdx===0?"答完了 · 下一题":"答完了 · 进入试讲";
+  runTimer(120,function(left){
+    $("stageTimer").textContent=fmt(left); $("stageTimer").classList.toggle("low",left<20);
+    $("stageSub").textContent="作答时间 · 说完一个要点再说下一个，别赶";
+    $("stageFill").style.width=(left/120*100)+"%"; $("stageFill").classList.toggle("low",left<20);
+  }, function(){ nextStruct(t0); });
+  $("btnStageNext").onclick=function(){ stopTimer(); nextStruct(t0); };
+}
+function nextStruct(t0){
+  S.stats["struct"+(S.subIdx+1)]=Math.round((Date.now()-t0)/1000);
+  if(S.subIdx===0){ S.subIdx=1; structThink(); } else startTrial();
+}
+function startTrial(){
+  show("stage"); stageHead("trial"); S.sub="trial"; silenceReset();
+  var t0=Date.now();
+  $("stageBody").innerHTML='<div class="paper">'+paperHTML(S.text)+'</div>'
+   +'<details class="hint-box" open><summary>练习提示：10 分钟节奏骨架（点这里可收起）</summary><ul class="skel" id="skelList">'
+   + SKELETON.map(function(s,i){ return '<li data-i="'+i+'"><span class="t">'+s[0]+'</span><span>'+s[1]+'</span></li>'; }).join("")
+   +'</ul><p class="small-note">板书参考（讲到精读环节再打开看，先自己想）：</p><div class="board-box">'+S.text.board+'</div></details>';
+  $("stageNote").textContent="试讲要点：提问后停顿两秒、假装听学生回答、再表扬或纠正。没有学生，也要“演”出课堂。";
+  say("结构化结束。请开始试讲《"+S.text.title+"》，时间 10 分钟。"); speak("请开始试讲。");
+  $("btnStageNext").textContent="试讲结束 · 进入答辩";
+  var warned=false;
+  runTimer(600,function(left){
+    var el=600-left;
+    $("stageTimer").textContent=fmt(left); $("stageTimer").classList.toggle("low",left<120);
+    $("stageSub").textContent= left<120 ? "还剩不到 2 分钟：赶紧总结、布置作业！" : "试讲进行中 · 已用 "+fmt(el);
+    $("stageFill").style.width=(left/600*100)+"%"; $("stageFill").classList.toggle("low",left<120);
+    var idx= el<60?0 : el<180?1 : el<420?2 : el<540?3 : 4;
+    document.querySelectorAll("#skelList li").forEach(function(li){ li.classList.toggle("on", +li.dataset.i===idx); });
+    if(left<=120&&!warned){ warned=true; exEls[1].classList.add("watching"); setTimeout(function(){exEls[1].classList.remove("watching")},4000);
+      $("stageBanner").textContent="主考官看了一眼手表——还剩 2 分钟，准备收尾：总结 + 布置作业。"; $("stageBanner").classList.add("show");
+      say("（主考官看表）还剩两分钟，注意收尾。", true); }
+  }, function(){ S.stats.trial=600; startDefense(); });
+  $("btnStageNext").onclick=function(){ S.stats.trial=Math.round((Date.now()-t0)/1000); stopTimer(); startDefense(); };
+}
+function startDefense(){
+  show("stage"); stageHead("defense"); S.subIdx=0;
+  $("stageNote").textContent="答辩问的都是你刚讲的这篇课文。先答“是什么”，再答“怎么做”，别只背概念。";
+  defenseOne();
+}
+function defenseOne(){
+  S.sub="answer"; silenceReset();
+  var item=S.defenseQs[S.subIdx]; var t0=Date.now();
+  $("stageBody").innerHTML='<div class="paper"><span class="stamp">答辩 · 第 '+(S.subIdx+1)+' 题 / 共 '+S.defenseQs.length+' 题</span><p class="q-text">'+item.q+'</p></div>';
+  say("请听题："+item.q); speak(item.q);
+  $("btnStageNext").textContent= S.subIdx<S.defenseQs.length-1 ? "答完了 · 下一题" : "答完了 · 结束考试";
+  runTimer(120,function(left){
+    $("stageTimer").textContent=fmt(left); $("stageTimer").classList.toggle("low",left<20);
+    $("stageSub").textContent="答辩作答时间";
+    $("stageFill").style.width=(left/120*100)+"%"; $("stageFill").classList.toggle("low",left<20);
+  }, function(){ nextDefense(t0); });
+  $("btnStageNext").onclick=function(){ stopTimer(); nextDefense(t0); };
+}
+function nextDefense(t0){
+  S.stats["def"+(S.subIdx+1)]=Math.round((Date.now()-t0)/1000);
+  if(S.subIdx<S.defenseQs.length-1){ S.subIdx++; defenseOne(); } else finish();
+}
+function finish(){
+  stopTimer(); S.phase="review"; setSteps("review"); show("review");
+  if(window.speechSynthesis) try{speechSynthesis.cancel()}catch(e){}
+  if(S.recorder&&S.recorder.state!=="inactive"){ try{S.recorder.stop()}catch(e){} }
+  $("recDot").classList.remove("show"); $("camPreview").classList.remove("show");
+  say("考试结束，辛苦了。下面是这一局的复盘。");
+  var rows=[["备课用时", fmt(S.stats.prep||0)],["结构化用时", fmt((S.stats.struct1||0)+(S.stats.struct2||0))+" / 5:00"],
+    ["试讲用时", fmt(S.stats.trial||0)+" / 10:00"],["沉默提醒", S.coughs+" 次轻咳"]];
+  $("statGrid").innerHTML=rows.map(function(r){return '<div class="stat"><b>'+r[1]+'</b><span>'+r[0]+"</span></div>"}).join("");
+  $("checkList").innerHTML=CHECKS.map(function(c,i){
+    return '<li><button type="button" data-i="'+i+'"><span class="box"></span><span><b>'+c[0]+'</b><small>'+c[1]+"</small></span></button></li>";
+  }).join("");
+  $("checkList").querySelectorAll("button").forEach(function(b){
+    b.onclick=function(){ b.classList.toggle("done"); updateCheckSummary(); };
+  });
+  updateCheckSummary();
+  $("reviewPaper").innerHTML='<div class="paper" style="margin:0">'+paperHTML(S.text)+"</div>";
+  $("reviewBoard").textContent=S.text.board;
+  $("reviewDefense").innerHTML=S.defenseQs.map(function(d){ return "<p><strong>问：</strong>"+d.q+"</p><p><strong>要点：</strong>"+d.pts+"</p>"; }).join("");
+  setTimeout(function(){
+    if(S.videoURL){ $("videoCard").style.display="block"; $("replay").src=S.videoURL; $("dlVideo").href=S.videoURL; }
+  },600);
+}
+function updateCheckSummary(){
+  var done=$("checkList").querySelectorAll("button.done").length;
+  $("checkSummary").textContent="已确认做到 "+done+" / "+CHECKS.length+" 项。没做到的不用懊恼——记下来，下一局只改最靠前的那一项。";
+}
+$("btnAgain").onclick=function(){ stopTimer(); drawPhase(); window.scrollTo(0,0); };
+$("btnHome").onclick=function(){ stopTimer(); S.phase="start"; setSteps(""); show("start"); say("请坐。先选好模式，点“抽题”开始这一局。"); };
+
+/* ================= SILENCE WATCH ================= */
+function silenceReset(){ S.silenceSec=0; S.lastVoiceAt=Date.now(); }
+setInterval(function(){
+  var active=(S.sub==="answer"||S.sub==="trial") && (S.phase==="structured"||S.phase==="trial"||S.phase==="defense");
+  if(!active){ exEls[1].classList.remove("staring"); return; }
+  if(S.micState==="on"){
+    var lv=micLevel();
+    if(lv>6){ S.lastVoiceAt=Date.now(); exEls[1].classList.remove("staring"); }
+    var silent=(Date.now()-S.lastVoiceAt)/1000;
+    if(silent>9) exEls[1].classList.add("staring");
+    if(silent>20){
+      S.coughs++; coughSound();
+      say("（主考官轻咳一声）不要冷场，想不起逐字稿就先说框架词，再往下接。", true);
+      exEls[1].classList.add("staring");
+      S.lastVoiceAt=Date.now()-4000;
+    }
+  }
+},500);
+setInterval(function(){
+  var active=(S.sub==="answer"||S.sub==="trial");
+  if(active && S.micState!=="on" && Math.random()<0.25){
+    exEls[1].classList.add("staring");
+    setTimeout(function(){ exEls[1].classList.remove("staring") }, 2500);
+  }
+},9000);
+</script>
+</body>
+</html>
